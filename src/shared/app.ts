@@ -21,6 +21,7 @@ import { createAnnouncementsModule } from '../modules/announcements/announcement
 import { createExpensesModule } from '../modules/expenses/expenses.routes.js';
 import { createReportsModule } from '../modules/reports/reports.routes.js';
 import { createNotificationsModule } from '../modules/notifications/notifications.routes.js';
+import { createDashboardsModule } from '../modules/dashboards/dashboards.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
 import { createUploadsModule } from '../modules/uploads/uploads.routes.js';
 
@@ -53,6 +54,7 @@ export function createApp(ctx: Ctx) {
   m('expenses', createExpensesModule(ctx));
   m('reports', createReportsModule(ctx));
   m('notifications', createNotificationsModule(ctx));
+  m('dashboard', createDashboardsModule(ctx));
   m('settings', createSettingsModule(ctx));
   m('uploads', createUploadsModule(ctx));
 
