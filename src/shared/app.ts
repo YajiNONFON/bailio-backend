@@ -19,6 +19,7 @@ import { createPaymentsModule } from '../modules/payments/payments.routes.js';
 import { createIncidentsModule } from '../modules/incidents/incidents.routes.js';
 import { createAnnouncementsModule } from '../modules/announcements/announcements.routes.js';
 import { createExpensesModule } from '../modules/expenses/expenses.routes.js';
+import { createNotificationsModule } from '../modules/notifications/notifications.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
 
 export function createApp(ctx: Ctx) {
@@ -48,6 +49,7 @@ export function createApp(ctx: Ctx) {
   m('incidents', createIncidentsModule(ctx));
   m('announcements', createAnnouncementsModule(ctx));
   m('expenses', createExpensesModule(ctx));
+  m('notifications', createNotificationsModule(ctx));
   m('settings', createSettingsModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
