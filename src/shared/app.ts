@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import type { Ctx } from './context.js';
 import { AppError, notFound } from './errors.js';
 import { csrfGuard, limiter } from './security.js';
+import { createAuthModule } from '../modules/auth/auth.routes.js';
 
 export function createApp(ctx: Ctx) {
   const app = express();
@@ -22,6 +23,8 @@ export function createApp(ctx: Ctx) {
   app.use('/api', csrfGuard(ctx));
 
   app.get('/health', async (_req, res) => { await ctx.db.$queryRaw`SELECT 1`; res.json({ status: 'ok' }); });
+  const m = (path: string, r: express.Router) => app.use(`/api/${path}`, r);
+  m('auth', createAuthModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
   const onError: ErrorRequestHandler = (err, req, res, _next) => {
