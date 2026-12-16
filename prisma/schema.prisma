@@ -1,0 +1,515 @@
+// Schéma PostgreSQL standard. Aucune fonctionnalité propre à Supabase.
+// Montants : entiers (FCFA, sans décimales).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  AGENCY
+  TENANT
+}
+
+enum UnitStatus {
+  LIBRE
+  OCCUPEE
+  DEPART_EN_COURS
+  EN_TRAVAUX
+}
+
+enum Periodicity {
+  MENSUELLE
+  TRIMESTRIELLE
+  SEMESTRIELLE
+  ANNUELLE
+}
+
+enum LeaseStatus {
+  ACTIVE
+  ENDING
+  CLOSED
+}
+
+enum PaymentStatus {
+  DECLARED
+  CONFIRMED
+  REJECTED
+  REVERSED
+}
+
+enum PaymentMode {
+  CASH
+  TRANSFER
+  MOBILE_MONEY
+}
+
+enum LineType {
+  RENT
+  FEE
+}
+
+enum LedgerType {
+  ADVANCE_IN
+  DEPOSIT_IN
+  PAYMENT
+  REVERSAL
+  ADVANCE_APPLIED
+  EXIT_REFUND
+  EXIT_DUE
+  DEPOSIT_RETAINED
+  DEPOSIT_REFUND
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum IncidentStatus {
+  SIGNALE
+  PRIS_EN_COMPTE
+  EN_COURS
+  RESOLU
+}
+
+enum Urgency {
+  NORMALE
+  URGENTE
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  ENDED
+}
+
+enum ExpenseStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  role               Role
+  identifier         String    @unique
+  name               String
+  email              String?   @unique
+  phone              String?
+  passwordHash       String
+  mustChangePassword Boolean   @default(false)
+  oneTimeExpiresAt   DateTime?
+  failedAttempts     Int       @default(0)
+  lockedUntil        DateTime?
+  active             Boolean   @default(true)
+  lastLoginAt        DateTime?
+  createdById        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  recoveryCodes RecoveryCode[]
+  resetTokens   PasswordResetToken[]
+  sessions      RefreshSession[]
+  assignments   AgencyAssignment[]
+  leases        Lease[]
+  notifications Notification[]
+
+  @@index([role])
+}
+
+model RecoveryCode {
+  id        String    @id @default(uuid())
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RefreshSession {
+  id           String    @id @default(uuid())
+  userId       String
+  tokenHash    String    @unique
+  familyId     String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  userAgent    String?
+  ip           String?
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Property {
+  id            String   @id @default(uuid())
+  name          String
+  kind          String
+  address       String
+  city          String
+  photoUrl      String?
+  floors        Int      @default(1)
+  builtYear     Int?
+  dueDay        Int?
+  advanceMonths Int      @default(3)
+  toleranceDays Int      @default(5)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  units         Unit[]
+  assignments   AgencyAssignment[]
+  announcements Announcement[]
+  expenses      Expense[]
+}
+
+model AgencyAssignment {
+  id           String           @id @default(uuid())
+  propertyId   String
+  agencyId     String
+  status       AssignmentStatus @default(ACTIVE)
+  startedOn    DateTime         @default(now())
+  endedOn      DateTime?
+  assignedById String
+  endedById    String?
+  property     Property         @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  agency       User             @relation(fields: [agencyId], references: [id], onDelete: Restrict)
+
+  @@index([propertyId, status])
+  @@index([agencyId, status])
+}
+
+model Unit {
+  id            String     @id @default(uuid())
+  propertyId    String
+  number        String
+  type          String
+  floor         Int        @default(0)
+  area          Int        @default(0)
+  rent          Int
+  advanceMonths Int        @default(3)
+  deposit       Int        @default(0)
+  status        UnitStatus @default(LIBRE)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  property      Property   @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  fees        UnitFee[]
+  leases      Lease[]
+  occupancies Occupancy[]
+  incidents   Incident[]
+
+  @@unique([propertyId, number])
+}
+
+model UnitFee {
+  id     String @id @default(uuid())
+  unitId String
+  label  String
+  amount Int
+  unit   Unit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+}
+
+model Lease {
+  id                  String      @id @default(uuid())
+  unitId              String
+  tenantId            String
+  status              LeaseStatus @default(ACTIVE)
+  startedOn           DateTime
+  dueDay              Int?
+  periodicity         Periodicity
+  advanceAmount       Int
+  depositAmount       Int
+  endsOn              DateTime?
+  noticeGivenOn       DateTime?
+  expectedDepartureOn DateTime?
+  closedOn            DateTime?
+  createdById         String
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  unit                Unit        @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  tenant              User        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  terms        LeaseTerm[]
+  occupancies  Occupancy[]
+  installments Installment[]
+  payments     Payment[]
+  ledger       LedgerEntry[]
+  reports      PaymentReport[]
+  settlement   ExitSettlement?
+
+  @@index([unitId, status])
+  @@index([tenantId])
+}
+
+model LeaseTerm {
+  id          String      @id @default(uuid())
+  leaseId     String
+  rent        Int
+  fees        Json
+  periodicity Periodicity
+  dueDay      Int?
+  effectiveOn DateTime
+  endsOn      DateTime?
+  reason      String?
+  createdById String
+  createdAt   DateTime    @default(now())
+  lease       Lease       @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+
+  @@index([leaseId, effectiveOn])
+}
+
+model Occupancy {
+  id                  String    @id @default(uuid())
+  unitId              String
+  tenantId            String
+  leaseId             String
+  enteredOn           DateTime
+  expectedDepartureOn DateTime?
+  departedOn          DateTime?
+  confirmedById       String?
+  createdAt           DateTime  @default(now())
+  unit                Unit      @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  lease               Lease     @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+
+  @@index([unitId])
+  @@index([tenantId])
+}
+
+model Installment {
+  id          String    @id @default(uuid())
+  leaseId     String
+  periodStart DateTime
+  periodEnd   DateTime
+  dueOn       DateTime
+  cancelled   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  lease       Lease     @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+
+  lines InstallmentLine[]
+
+  @@unique([leaseId, periodStart])
+  @@index([leaseId, dueOn])
+}
+
+model InstallmentLine {
+  id            String      @id @default(uuid())
+  installmentId String
+  type          LineType
+  label         String
+  amount        Int
+  position      Int         @default(0)
+  installment   Installment @relation(fields: [installmentId], references: [id], onDelete: Restrict)
+
+  allocations PaymentAllocation[]
+
+  @@index([installmentId])
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  leaseId         String
+  amount          Int
+  paidOn          DateTime
+  mode            PaymentMode
+  reference       String?
+  proofUrl        String?
+  status          PaymentStatus @default(DECLARED)
+  declaredById    String
+  declaredByRole  Role
+  confirmedById   String?
+  confirmedByRole Role?
+  confirmedAt     DateTime?
+  rejectedReason  String?
+  plan            Json
+  idempotencyKey  String?       @unique
+  receiptNumber   String?       @unique
+  createdAt       DateTime      @default(now())
+  lease           Lease         @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+
+  allocations PaymentAllocation[]
+  ledger      LedgerEntry[]
+
+  @@index([leaseId, status])
+}
+
+model PaymentAllocation {
+  id        String          @id @default(uuid())
+  paymentId String
+  lineId    String
+  amount    Int
+  createdAt DateTime        @default(now())
+  payment   Payment         @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  line      InstallmentLine @relation(fields: [lineId], references: [id], onDelete: Restrict)
+
+  @@index([lineId])
+  @@index([paymentId])
+}
+
+model LedgerEntry {
+  id         String     @id @default(uuid())
+  leaseId    String
+  type       LedgerType
+  amount     Int
+  paymentId  String?
+  reversesId String?
+  reason     String?
+  actorId    String
+  occurredOn DateTime   @default(now())
+  createdAt  DateTime   @default(now())
+  lease      Lease      @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+  payment    Payment?   @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([leaseId, occurredOn])
+}
+
+model PaymentReport {
+  id           String       @id @default(uuid())
+  leaseId      String
+  reportedById String
+  amount       Int
+  paidOn       DateTime
+  mode         PaymentMode
+  description  String
+  status       ReportStatus @default(OPEN)
+  handledById  String?
+  createdAt    DateTime     @default(now())
+  lease        Lease        @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+
+  @@index([leaseId, status])
+}
+
+model ExitSettlement {
+  id             String   @id @default(uuid())
+  leaseId        String   @unique
+  advance        Int
+  unpaidRent     Int
+  unpaidFees     Int
+  advanceApplied Int
+  advanceRefund  Int
+  tenantOwes     Int
+  deposit        Int
+  repairs        Int
+  depositRefund  Int
+  notes          String?
+  departedOn     DateTime
+  confirmedById  String
+  createdAt      DateTime @default(now())
+  lease          Lease    @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+}
+
+model Incident {
+  id           String         @id @default(uuid())
+  unitId       String
+  tenantId     String?
+  reportedById String
+  category     String
+  description  String
+  urgency      Urgency        @default(NORMALE)
+  status       IncidentStatus @default(SIGNALE)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  unit         Unit           @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  comments IncidentComment[]
+
+  @@index([unitId, status])
+}
+
+model IncidentComment {
+  id         String   @id @default(uuid())
+  incidentId String
+  authorId   String
+  text       String
+  createdAt  DateTime @default(now())
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+
+  @@index([incidentId])
+}
+
+model Announcement {
+  id         String   @id @default(uuid())
+  propertyId String
+  authorId   String
+  title      String
+  text       String
+  createdAt  DateTime @default(now())
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  @@index([propertyId])
+}
+
+model Expense {
+  id           String        @id @default(uuid())
+  propertyId   String
+  unitId       String?
+  category     String
+  description  String
+  amount       Int
+  spentOn      DateTime
+  proofUrl     String?
+  status       ExpenseStatus @default(ACTIVE)
+  cancelReason String?
+  createdById  String
+  createdAt    DateTime      @default(now())
+  property     Property      @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  @@index([propertyId, spentOn])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  action    String
+  entity    String?
+  entityId  String?
+  result    String
+  ip        String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
