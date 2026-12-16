@@ -1,0 +1,1 @@
+export interface AuditView { id: string; createdAt: Date; actor: { id: string; name: string } | null; action: string; entity: string | null; entityId: string | null; result: string; ip: string | null }
