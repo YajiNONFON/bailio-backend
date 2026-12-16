@@ -10,6 +10,7 @@ import { csrfGuard, limiter } from './security.js';
 import { createAuthModule } from '../modules/auth/auth.routes.js';
 import { createUsersModule } from '../modules/users/users.routes.js';
 import { createPropertiesModule } from '../modules/properties/properties.routes.js';
+import { createUnitsModule } from '../modules/units/units.routes.js';
 
 export function createApp(ctx: Ctx) {
   const app = express();
@@ -29,6 +30,7 @@ export function createApp(ctx: Ctx) {
   m('auth', createAuthModule(ctx));
   m('users', createUsersModule(ctx));
   m('properties', createPropertiesModule(ctx));
+  m('units', createUnitsModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
   const onError: ErrorRequestHandler = (err, req, res, _next) => {
