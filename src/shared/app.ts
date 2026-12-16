@@ -16,7 +16,12 @@ import { createLeasesModule } from '../modules/leases/leases.routes.js';
 import { createOccupanciesModule } from '../modules/occupancies/occupancies.routes.js';
 import { createLedgerModule } from '../modules/ledger/ledger.routes.js';
 import { createPaymentsModule } from '../modules/payments/payments.routes.js';
+import { createIncidentsModule } from '../modules/incidents/incidents.routes.js';
+import { createAnnouncementsModule } from '../modules/announcements/announcements.routes.js';
+import { createExpensesModule } from '../modules/expenses/expenses.routes.js';
+import { createNotificationsModule } from '../modules/notifications/notifications.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
+import { createUploadsModule } from '../modules/uploads/uploads.routes.js';
 
 export function createApp(ctx: Ctx) {
   const app = express();
@@ -42,7 +47,12 @@ export function createApp(ctx: Ctx) {
   m('occupancies', createOccupanciesModule(ctx));
   m('ledger', createLedgerModule(ctx));
   m('payments', createPaymentsModule(ctx));
+  m('incidents', createIncidentsModule(ctx));
+  m('announcements', createAnnouncementsModule(ctx));
+  m('expenses', createExpensesModule(ctx));
+  m('notifications', createNotificationsModule(ctx));
   m('settings', createSettingsModule(ctx));
+  m('uploads', createUploadsModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
   const onError: ErrorRequestHandler = (err, req, res, _next) => {
