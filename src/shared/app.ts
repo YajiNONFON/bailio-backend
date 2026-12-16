@@ -21,6 +21,7 @@ import { createAnnouncementsModule } from '../modules/announcements/announcement
 import { createExpensesModule } from '../modules/expenses/expenses.routes.js';
 import { createNotificationsModule } from '../modules/notifications/notifications.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
+import { createUploadsModule } from '../modules/uploads/uploads.routes.js';
 
 export function createApp(ctx: Ctx) {
   const app = express();
@@ -51,6 +52,7 @@ export function createApp(ctx: Ctx) {
   m('expenses', createExpensesModule(ctx));
   m('notifications', createNotificationsModule(ctx));
   m('settings', createSettingsModule(ctx));
+  m('uploads', createUploadsModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
   const onError: ErrorRequestHandler = (err, req, res, _next) => {
