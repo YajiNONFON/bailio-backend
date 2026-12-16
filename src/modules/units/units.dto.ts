@@ -1,0 +1,10 @@
+import { z } from 'zod';
+const fee = z.object({ label: z.string().trim().min(1).max(40), amount: z.number().int().min(0).max(100_000_000) });
+const money = z.number().int().min(0).max(1_000_000_000);
+const base = { type: z.string().trim().min(2).max(40), floor: z.number().int().min(0).max(100).default(0), area: z.number().int().min(0).max(100_000).default(0), rent: money, advanceMonths: z.number().int().min(0).max(24).default(3), deposit: money.default(0), fees: z.array(fee).max(15).default([]) };
+export const CreateUnitDto = z.object({ propertyId: z.string().uuid(), number: z.string().trim().min(1).max(20), ...base }).strict();
+export const BulkCreateDto = z.object({ propertyId: z.string().uuid(), count: z.number().int().min(1).max(100), prefix: z.string().trim().max(10).default(''), startAt: z.number().int().min(0).max(9999).default(1), ...base }).strict();
+const patch = z.object({ type: base.type, floor: base.floor, area: base.area, rent: money, advanceMonths: base.advanceMonths, deposit: money, fees: base.fees, status: z.enum(['LIBRE', 'EN_TRAVAUX']) }).partial().strict();
+export const UpdateUnitDto = patch;
+export const BulkUpdateDto = z.object({ ids: z.array(z.string().uuid()).min(1).max(200), patch: patch.refine((p) => Object.keys(p).length > 0, 'Aucune modification') }).strict();
+export const ListUnitsQuery = z.object({ propertyId: z.string().uuid() });

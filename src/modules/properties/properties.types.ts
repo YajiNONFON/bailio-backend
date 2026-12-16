@@ -1,0 +1,1 @@
+export interface PropertyView { id: string; name: string; kind: string; address: string; city: string; photoUrl: string | null; floors: number; builtYear: number | null; dueDay: number | null; advanceMonths: number; toleranceDays: number; unitCount: number; occupiedCount: number; agency: { id: string; name: string } | null }
