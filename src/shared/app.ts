@@ -19,8 +19,11 @@ import { createPaymentsModule } from '../modules/payments/payments.routes.js';
 import { createIncidentsModule } from '../modules/incidents/incidents.routes.js';
 import { createAnnouncementsModule } from '../modules/announcements/announcements.routes.js';
 import { createExpensesModule } from '../modules/expenses/expenses.routes.js';
+import { createReportsModule } from '../modules/reports/reports.routes.js';
 import { createNotificationsModule } from '../modules/notifications/notifications.routes.js';
+import { createDashboardsModule } from '../modules/dashboards/dashboards.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
+import { createAuditModule } from '../modules/audit/audit.routes.js';
 import { createUploadsModule } from '../modules/uploads/uploads.routes.js';
 
 export function createApp(ctx: Ctx) {
@@ -50,8 +53,11 @@ export function createApp(ctx: Ctx) {
   m('incidents', createIncidentsModule(ctx));
   m('announcements', createAnnouncementsModule(ctx));
   m('expenses', createExpensesModule(ctx));
+  m('reports', createReportsModule(ctx));
   m('notifications', createNotificationsModule(ctx));
+  m('dashboard', createDashboardsModule(ctx));
   m('settings', createSettingsModule(ctx));
+  m('audit', createAuditModule(ctx));
   m('uploads', createUploadsModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
