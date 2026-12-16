@@ -13,6 +13,7 @@ import { createPropertiesModule } from '../modules/properties/properties.routes.
 import { createAssignmentsModule } from '../modules/agency-assignments/agency-assignments.routes.js';
 import { createUnitsModule } from '../modules/units/units.routes.js';
 import { createLeasesModule } from '../modules/leases/leases.routes.js';
+import { createOccupanciesModule } from '../modules/occupancies/occupancies.routes.js';
 import { createLedgerModule } from '../modules/ledger/ledger.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
 
@@ -37,6 +38,7 @@ export function createApp(ctx: Ctx) {
   m('assignments', createAssignmentsModule(ctx));
   m('units', createUnitsModule(ctx));
   m('leases', createLeasesModule(ctx));
+  m('occupancies', createOccupanciesModule(ctx));
   m('ledger', createLedgerModule(ctx));
   m('settings', createSettingsModule(ctx));
 

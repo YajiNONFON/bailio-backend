@@ -1,0 +1,1 @@
+export interface OccupancyView { id: string; unitId: string; leaseId: string; tenant: { id: string; name: string }; enteredOn: Date; expectedDepartureOn: Date | null; departedOn: Date | null; current: boolean; collected: number; unpaid: number }
