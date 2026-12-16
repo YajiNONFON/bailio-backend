@@ -12,6 +12,7 @@ import { createUsersModule } from '../modules/users/users.routes.js';
 import { createPropertiesModule } from '../modules/properties/properties.routes.js';
 import { createAssignmentsModule } from '../modules/agency-assignments/agency-assignments.routes.js';
 import { createUnitsModule } from '../modules/units/units.routes.js';
+import { createLedgerModule } from '../modules/ledger/ledger.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
 
 export function createApp(ctx: Ctx) {
@@ -34,6 +35,7 @@ export function createApp(ctx: Ctx) {
   m('properties', createPropertiesModule(ctx));
   m('assignments', createAssignmentsModule(ctx));
   m('units', createUnitsModule(ctx));
+  m('ledger', createLedgerModule(ctx));
   m('settings', createSettingsModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
