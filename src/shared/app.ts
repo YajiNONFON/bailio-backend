@@ -16,6 +16,7 @@ import { createLeasesModule } from '../modules/leases/leases.routes.js';
 import { createOccupanciesModule } from '../modules/occupancies/occupancies.routes.js';
 import { createLedgerModule } from '../modules/ledger/ledger.routes.js';
 import { createPaymentsModule } from '../modules/payments/payments.routes.js';
+import { createIncidentsModule } from '../modules/incidents/incidents.routes.js';
 import { createSettingsModule } from '../modules/settings/settings.routes.js';
 
 export function createApp(ctx: Ctx) {
@@ -42,6 +43,7 @@ export function createApp(ctx: Ctx) {
   m('occupancies', createOccupanciesModule(ctx));
   m('ledger', createLedgerModule(ctx));
   m('payments', createPaymentsModule(ctx));
+  m('incidents', createIncidentsModule(ctx));
   m('settings', createSettingsModule(ctx));
 
   app.use((_req, _res, next) => next(notFound('Route inconnue')));
